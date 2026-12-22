@@ -21,6 +21,14 @@ export interface GalleryItem {
   alt: string;
 }
 
+export interface VideoReel {
+  id: string;
+  title: string;
+  subtitle: string;
+  duration: string;
+  src: string;
+}
+
 export interface Differentiator {
   id: string;
   icon: string;
@@ -152,6 +160,37 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'ilustracion-negra',
     image: '/images/galeria-ilustracion-negra.jpg',
     alt: 'Paralelas negras con detalles en naranja e ilustración',
+  },
+];
+
+export const VIDEO_REELS: VideoReel[] = [
+  {
+    id: 'reel-rio',
+    title: 'Al aire libre',
+    subtitle: 'Paralelas personalizadas junto al río',
+    duration: '0:20',
+    src: '/videos/reel-4.mp4',
+  },
+  {
+    id: 'reel-handstand',
+    title: 'Control y handstand',
+    subtitle: 'Vertical firme sobre paralelas de madera',
+    duration: '0:17',
+    src: '/videos/reel-2.mp4',
+  },
+  {
+    id: 'reel-barras',
+    title: 'Barras en el box',
+    subtitle: 'Formato extendido para rutinas de fuerza',
+    duration: '0:14',
+    src: '/videos/reel-1.mp4',
+  },
+  {
+    id: 'reel-mochila',
+    title: 'Listas para llevar',
+    subtitle: 'Portátiles de la mochila al entrenamiento',
+    duration: '0:51',
+    src: '/videos/reel-3.mp4',
   },
 ];
 
