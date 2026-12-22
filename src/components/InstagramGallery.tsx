@@ -3,76 +3,94 @@ import { BRAND, GALLERY_ITEMS, VIDEO_REELS, type VideoReel } from '../data/site'
 
 interface ReelCardProps {
   reel: VideoReel;
+  pausedByModal: boolean;
   onOpen: () => void;
 }
 
-function ReelCard({ reel, onOpen }: ReelCardProps) {
+function ReelCard({ reel, pausedByModal, onOpen }: ReelCardProps) {
+  const cardRef = useRef<HTMLButtonElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [inView, setInView] = useState(true);
 
-  const handleMouseEnter = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  useEffect(() => {
+    const node = cardRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || pausedByModal || !inView) {
+      video.pause();
+      return;
+    }
+
     video.play().catch(() => {});
-  };
-
-  const handleMouseLeave = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.pause();
-    video.currentTime = 0;
-  };
+  }, [inView, pausedByModal]);
 
   return (
     <button
+      ref={cardRef}
       type="button"
       onClick={onOpen}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      aria-label={`Reproducir video: ${reel.title} (${reel.duration})`}
+      aria-label={`Ver video con sonido: ${reel.title} (${reel.duration})`}
       className="group relative w-full text-left rounded-md overflow-hidden border border-light-outline-variant bg-brand-ink aspect-[9/16] transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
     >
       <video
         ref={videoRef}
-        src={`${reel.src}#t=0.5`}
+        src={reel.src}
+        autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         className="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105"
       />
 
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-ink/85 via-brand-ink/15 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-ink/80 via-transparent to-brand-ink/25"
         aria-hidden="true"
       />
 
       <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-ink/75 text-light-inverse-on-surface font-mono text-label-sm backdrop-blur-sm">
-          <span className="material-symbols-outlined text-body-md text-brand-orange" aria-hidden="true">
-            movie
-          </span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-ink/70 text-light-inverse-on-surface font-mono text-label-sm backdrop-blur-sm">
+          <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" aria-hidden="true" />
           <span>Reel</span>
         </span>
-        <span className="px-2 py-0.5 rounded bg-brand-ink/75 text-light-inverse-on-surface font-mono text-label-sm backdrop-blur-sm">
+        <span className="px-2 py-0.5 rounded bg-brand-ink/70 text-light-inverse-on-surface font-mono text-label-sm backdrop-blur-sm">
           {reel.duration}
         </span>
       </div>
 
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-brand-orange text-brand-ink shadow-md transition-transform duration-state-change group-hover:scale-110">
-          <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-            play_arrow
+      <div className="pointer-events-none absolute bottom-0 inset-x-0 p-3 lg:p-4 flex items-end justify-between gap-2">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="font-title text-title-md text-light-inverse-on-surface leading-snug truncate">
+            {reel.title}
           </span>
-        </span>
-      </div>
+          <span className="font-body text-body-sm text-light-inverse-on-surface/80 line-clamp-2">
+            {reel.subtitle}
+          </span>
+        </div>
 
-      <div className="pointer-events-none absolute bottom-0 inset-x-0 p-3 lg:p-4 flex flex-col gap-0.5">
-        <span className="font-title text-title-md text-light-inverse-on-surface leading-snug">
-          {reel.title}
-        </span>
-        <span className="font-body text-body-sm text-light-inverse-on-surface/80 line-clamp-2">
-          {reel.subtitle}
+        <span className="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand-ink/75 text-light-inverse-on-surface backdrop-blur-sm transition-colors duration-state-change group-hover:bg-brand-orange group-hover:text-brand-ink">
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            volume_up
+          </span>
         </span>
       </div>
     </button>
@@ -140,7 +158,12 @@ export function InstagramGallery() {
         {/* Reels Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-gutter-md">
           {VIDEO_REELS.map((reel, index) => (
-            <ReelCard key={reel.id} reel={reel} onOpen={() => setActiveIndex(index)} />
+            <ReelCard
+              key={reel.id}
+              reel={reel}
+              pausedByModal={activeIndex !== null}
+              onOpen={() => setActiveIndex(index)}
+            />
           ))}
         </div>
 
