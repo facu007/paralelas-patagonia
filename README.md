@@ -29,3 +29,4 @@ Copiá `.env.example` a `.env` y definí tu número en formato internacional sin
 ```env
 VITE_WHATSAPP_PHONE=5492944123456
 ```
+"# paralelas-patagonia" 
