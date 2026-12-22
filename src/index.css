@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+    background-color: #0a0908;
+    color: #ffffff;
+  }
+
   .material-symbols-outlined {
     display: inline-block;
     width: 1em;

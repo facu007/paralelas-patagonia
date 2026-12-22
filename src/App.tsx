@@ -14,7 +14,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<string>(PRODUCTS[0].name);
 
   return (
-    <div className="min-h-screen flex flex-col pb-24">
+    <div className="min-h-screen flex flex-col bg-[#0A0908] text-white">
       <Header />
       <main className="flex-1">
         <Hero />
